@@ -34,4 +34,29 @@ This lets the component be imported as though it were just a file (i.e. `import 
 ### Downsides
 More boilerplate. `index.js` can seem like cruft.
 
-##
+## Use default exports
+
+There are several modules that list their only export as `export { MyComponent };`. In general, I think modules should export their primary export as default, i.e. `export default MyComponent;`. Note that if a file needs to export additional symbols, it can name those exports in addition to the default export.
+
+### Why
+
+Terser, more flexible import syntax; `import MyComponent from './MyComponent';` instead of `import { MyComponent } from './MyComponent';`. This also makes it easier to name the import whatever is necessary, e.g. to avoid naming conflicts in the importing file.
+
+
+## Placing test files in the same directory as the file they are testing
+
+This goes well with the point about different directories above. This is certainly a debatable decision, but I've liked it when I've used it.
+
+e.g.
+
+MyComponent
+  |_MyComponent.js
+  |_MyComponent.test.js
+
+## Why
+
+Pairs tests closely with their unit under test, makes it particularly easy to find the test file for a module. Also, if a module is deleted from the codebase, you can just delete the directory and don't need to separately find and delete its test (granted, that's a very minor effort).
+
+## Downsides
+
+Mixes product code with test code. Requires a slightly different eslint configuration for test files (to put jest globals into scope, etc.). It's definitely possibly to have eslint apply different configs for file patterns, and not just different directories, but I'm not sure how configurable create-react-app makes eslint without ejecting.
