@@ -53,10 +53,20 @@ MyComponent
   |_MyComponent.js
   |_MyComponent.test.js
 
-## Why
+### Why
 
 Pairs tests closely with their unit under test, makes it particularly easy to find the test file for a module. Also, if a module is deleted from the codebase, you can just delete the directory and don't need to separately find and delete its test (granted, that's a very minor effort).
 
-## Downsides
+### Downsides
 
 Mixes product code with test code. Requires a slightly different eslint configuration for test files (to put jest globals into scope, etc.). It's definitely possibly to have eslint apply different configs for file patterns, and not just different directories, but I'm not sure how configurable create-react-app makes eslint without ejecting.
+
+## Use `const` and `let`, never `var`
+
+There is now no reason to ever use `var`; `const` should always be used except in those cases where assignments will have to be made after initialization, in which case `let` should be used. I'm not sure exactly what the browser support for `const`/`let` is, but Babel should transpile them to `var` as necessary anyway.
+
+### Why
+
+`var` is weird and has some potentially dangerous behaviors if you're not careful. It's not block-scoped, and var declarations are always "hoisted" by the JS engine to the top of the closest function they are in. `let` and `const` are block scoped, as one would generally assume variable declarations to be. Also, using `const` gives you a sanity check; if you declare everything `const` by default, and then assign to it, the transpiler will yell at you, and you can determine whether you meant to reassign or if you messed up.
+
+
