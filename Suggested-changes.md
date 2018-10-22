@@ -70,3 +70,12 @@ There is now no reason to ever use `var`; `const` should always be used except i
 `var` is weird and has some potentially dangerous behaviors if you're not careful. It's not block-scoped, and var declarations are always "hoisted" by the JS engine to the top of the closest function they are in. `let` and `const` are block scoped, as one would generally assume variable declarations to be. Also, using `const` gives you a sanity check; if you declare everything `const` by default, and then assign to it, the transpiler will yell at you, and you can determine whether you meant to reassign or if you messed up.
 
 
+## Immutable.js
+
+Immutable.js is a library for creating and manipulating immutable collections; once an Immutable collection is created, that object never changes. If you want to change the object, you will instead get a new object instance
+
+### Why
+
+Immutability is a useful property, particularly in React/Redux. React has an optimized version of `React.Component`, called `React.PureComponent` that skips re-renders if its props are the same as before by reference--so if you have a prop that is a plain array, and you push an item onto it, the array object has not changed and the component will not rerender (this has bitten me in the past). Redux has immutability as a precondition; any time a reducer changes state, it is expected to return a new object and not change the previous object. This is crucial to a lot of the magic that Redux enables. Of course, you *can* implement immutability yourself, by deep cloning arrays and objects, but it is very easy to forget to do that somewhere, or unintentionally alter an object when you're trying to iterate over it, etc. Immutable.js makes it impossible to make that mistake.
+
+It also provides a number of useful collection types that are not available in plain JS, such as Sets, Maps, OrderedMaps and OrderedSets (and the things that go along with them, like Set intersection), and some lazy-evaluation utilities.
