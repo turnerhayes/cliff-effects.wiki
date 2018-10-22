@@ -49,9 +49,11 @@ This goes well with the point about different directories above. This is certain
 
 e.g.
 
+```
 MyComponent
   |_MyComponent.js
   |_MyComponent.test.js
+```
 
 ### Why
 
