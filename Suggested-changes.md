@@ -88,3 +88,20 @@ It also provides a number of useful collection types that are not available in p
 In my last job, we started out using snapshot tests extensively. Pretty soon, we found it more of a headache than a help; every change, some snapshots would change (sometimes large changes, sometimes simply as a result of upgrading a third-party library) and the codechecker (as well as the developer) often wouldn't really know if the change was actually okay, and would just ignore it or briefly skim it for obvious problems. It also didn't tell someone reading the test what exactly was being tested, and consequently, whether a change had broken it.
 
 We found that it was much more useful to test specific things with Enzyme; for example, if your component renders a table, instead of rendering the component and checking the snapshot, render the component as an enzyme wrapper, then check that, e.g. it contains the expected number of rows, columns, correct headers, etc. It's definitely more work than snapshot tests, but also much more useful.
+
+
+## Redux
+
+I've seen that there has been some discussion of this in Slack, and people expressed skepticism. One of the objections is that it's a lot of boilerplate. That's true, but the benefits it offers are, in my opinion, worth it.
+
+- It makes for a very structured state management system; if you want to know why a specific part of the state changed in a certain way, you know exactly where to look, because there's (typically) only one place it can be changed.
+- It makes for a very predictable state; since state can only be changed in reducers, there's no worry that some module off somewhere unknown might add/remove/change a property without you knowing it
+- Since there's an exact log of every action that was taken, you could (in principle) maintain a log of actions taken, send it back to the server with, e.g. a bug report and replicate exactly what the user did.
+
+### Downsides
+
+As mentioned, more boilerplate; any time you want to change state, you have to create an action, dispatch it, and have a reducer handle it. This requires you to have access to the store object to dispatch to it. There is a package, `react-redux`, that provides this for React components, via a Higher-Order Component (HOC) that wraps the React component and uses a callback to map from state to props, and another callback to map callback props that dispatch to the store. When compared with the existing mechanism of simply setting an object property, it seems like a headache (although personally, I think it's worth it--that's up for debate though).
+
+Another issue is that it's not easy to handle side effects--that is, do things other than just update state with actions. For example, firing an HTTP request to get or change some data. There are solutions to this, but none of them are great, in my opinion.
+- One common solution is using thunks--that is, instead of having actions only be plain objects, you can dispatch a function, and some middleware (code that runs in the Redux dispatch process) runs that and eventually dispatches a plain object). This works, but it means that not every action can be dispatched as just a simple object, which makes reproduction a bit less accurate.
+- There's also [Redux Saga](https://redux-saga.js.org/), but if boilerplate is a sticking point, that only makes it worse, and it requires you to learn to deal with generator functions on top of it. I've also found they're not that easy to unit test.
